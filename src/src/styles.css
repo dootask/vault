@@ -425,7 +425,8 @@
 
 @media (hover: hover) {
   .vt-input:hover:not(:focus),
-  .vt-textarea:hover:not(:focus) {
+  .vt-textarea:hover:not(:focus),
+  .vt-select-trigger:hover:not(:focus):not([data-state='open']) {
     border-color: var(--input-border-hover);
   }
   .vt-hover-fill:hover {

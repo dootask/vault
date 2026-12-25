@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Search, Shield } from 'lucide-react'
+import { AppSelect } from '#/components/ui/AppSelect'
 import { AuditActionBadge } from '#/components/VaultBadges'
 import { fetchAuditLogsApi } from '#/lib/api'
 import { openUserCardSafe, showToast } from '#/lib/dootask'
@@ -89,29 +90,30 @@ export function AuditLogsView({ vaults, canViewAudit }: Props) {
           />
         </div>
         <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
-          <select
+          <AppSelect
+            variant="pill"
             value={vaultId}
-            onChange={(e) => setVaultId(e.target.value)}
-            className="vt-input md:w-44"
-          >
-            <option value="all">{t('allVaults')}</option>
-            {vaults.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-          <select
+            onValueChange={setVaultId}
+            options={[
+              { value: 'all', label: t('allVaults') },
+              ...vaults.map((v) => ({
+                value: v.id,
+                label: v.name,
+                dotColor: v.color,
+              })),
+            ]}
+            className="w-full md:w-44"
+          />
+          <AppSelect
+            variant="pill"
             value={action}
-            onChange={(e) => setAction(e.target.value)}
-            className="vt-input md:w-36"
-          >
-            {AUDIT_ACTIONS.map((act) => (
-              <option key={act} value={act}>
-                {act === 'all' ? t('allActions') : t(`action_${act}`)}
-              </option>
-            ))}
-          </select>
+            onValueChange={setAction}
+            options={AUDIT_ACTIONS.map((act) => ({
+              value: act,
+              label: act === 'all' ? t('allActions') : t(`action_${act}`),
+            }))}
+            className="w-full md:w-36"
+          />
         </div>
       </div>
 

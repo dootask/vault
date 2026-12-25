@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Dices, RefreshCw, X } from 'lucide-react'
+import { AppSelect } from '#/components/ui/AppSelect'
 import { StrengthBadge } from '#/components/VaultBadges'
 import { createItemApi, updateItemApi } from '#/lib/api'
 import { useBackLayer } from '#/lib/back-intercept'
@@ -253,40 +254,36 @@ export function CredentialFormDrawer({
           <div className="flex-1 space-y-3.5 overflow-y-auto p-4">
             <div className="rounded-xl bg-[var(--block)] p-3.5 space-y-3">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <label className="block space-y-1">
+                <div className="block space-y-1">
                   <span className="text-xs font-medium text-[var(--text-2)]">
                     {t('fieldVault')}
                   </span>
-                  <select
+                  <AppSelect
+                    variant="field"
                     value={vaultId}
-                    onChange={(e) => setVaultId(e.target.value)}
-                    className="vt-input"
-                    required
-                  >
-                    {writableVaults.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onValueChange={setVaultId}
+                    options={writableVaults.map((v) => ({
+                      value: v.id,
+                      label: v.name,
+                      dotColor: v.color,
+                    }))}
+                  />
+                </div>
 
-                <label className="block space-y-1">
+                <div className="block space-y-1">
                   <span className="text-xs font-medium text-[var(--text-2)]">
                     {t('fieldType')}
                   </span>
-                  <select
+                  <AppSelect
+                    variant="field"
                     value={type}
-                    onChange={(e) => setType(e.target.value as CredentialType)}
-                    className="vt-input"
-                  >
-                    {CREDENTIAL_TYPES.map((ct) => (
-                      <option key={ct} value={ct}>
-                        {t(`type_${ct}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onValueChange={(v) => setType(v as CredentialType)}
+                    options={CREDENTIAL_TYPES.map((ct) => ({
+                      value: ct,
+                      label: t(`type_${ct}`),
+                    }))}
+                  />
+                </div>
               </div>
 
               <label className="block space-y-1">

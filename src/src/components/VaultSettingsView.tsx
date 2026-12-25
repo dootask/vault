@@ -10,6 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { AppSelect } from '#/components/ui/AppSelect'
 import { RoleBadge } from '#/components/VaultBadges'
 import {
   createVaultApi,
@@ -407,17 +408,17 @@ export function VaultSettingsView({
                   <span className="text-xs text-[var(--text-2)]">
                     {t('pickRoleLabel')}:
                   </span>
-                  <select
+                  <AppSelect
+                    variant="field"
                     value={assignRole}
-                    onChange={(e) =>
-                      setAssignRole(e.target.value as VaultRole)
-                    }
-                    className="vt-input w-28"
-                  >
-                    <option value="viewer">{t('role_viewer')}</option>
-                    <option value="editor">{t('role_editor')}</option>
-                    <option value="admin">{t('role_admin')}</option>
-                  </select>
+                    onValueChange={(v) => setAssignRole(v as VaultRole)}
+                    options={[
+                      { value: 'viewer', label: t('role_viewer') },
+                      { value: 'editor', label: t('role_editor') },
+                      { value: 'admin', label: t('role_admin') },
+                    ]}
+                    className="!w-28"
+                  />
                   <button
                     type="button"
                     onClick={() => void handlePickUsers()}
@@ -429,19 +430,21 @@ export function VaultSettingsView({
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <select
-                    value={selectedDeptId}
-                    onChange={(e) => setSelectedDeptId(e.target.value)}
-                    className="vt-input flex-1"
-                  >
-                    <option value="">{t('deptSelectPlaceholder')}</option>
-                    {departments.map((d) => (
-                      <option key={d.id} value={String(d.id)}>
-                        {'— '.repeat(Math.min(d.level, 4))}
-                        {d.name} ({d.totalCount})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="min-w-0 flex-1">
+                    <AppSelect
+                      variant="field"
+                      value={selectedDeptId}
+                      onValueChange={setSelectedDeptId}
+                      placeholder={t('deptSelectPlaceholder')}
+                      options={[
+                        { value: '', label: t('deptSelectPlaceholder') },
+                        ...departments.map((d) => ({
+                          value: String(d.id),
+                          label: `${'— '.repeat(Math.min(d.level, 4))}${d.name} (${d.totalCount})`,
+                        })),
+                      ]}
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => void handleAddDepartment()}
@@ -498,20 +501,19 @@ export function VaultSettingsView({
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <select
+                        <AppSelect
+                          variant="field"
                           value={m.role}
-                          onChange={(e) =>
-                            void handleChangeMemberRole(
-                              m,
-                              e.target.value as VaultRole,
-                            )
+                          onValueChange={(v) =>
+                            void handleChangeMemberRole(m, v as VaultRole)
                           }
-                          className="vt-input h-7 w-24 text-xs"
-                        >
-                          <option value="viewer">{t('role_viewer')}</option>
-                          <option value="editor">{t('role_editor')}</option>
-                          <option value="admin">{t('role_admin')}</option>
-                        </select>
+                          options={[
+                            { value: 'viewer', label: t('role_viewer') },
+                            { value: 'editor', label: t('role_editor') },
+                            { value: 'admin', label: t('role_admin') },
+                          ]}
+                          className="!h-7 !w-24 !text-xs"
+                        />
                         <button
                           type="button"
                           onClick={() => void handleRemoveMember(m)}

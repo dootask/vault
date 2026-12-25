@@ -11,6 +11,7 @@ import {
 import { AuditLogsView } from '#/components/AuditLogsView'
 import { CredentialDetailDrawer } from '#/components/CredentialDetailDrawer'
 import { CredentialFormDrawer } from '#/components/CredentialFormDrawer'
+import { AppSelect } from '#/components/ui/AppSelect'
 import {
   CredentialTypeBadge,
   CredentialTypeIcon,
@@ -352,19 +353,18 @@ function VaultHomePage() {
                     ))}
                   </div>
 
-                  <select
+                  <AppSelect
+                    variant="pill"
                     value={typeFilter}
-                    onChange={(e) =>
-                      setTypeFilter(e.target.value as CredentialType | 'all')
+                    onValueChange={(v) =>
+                      setTypeFilter(v as CredentialType | 'all')
                     }
-                    className="vt-input w-full sm:w-40"
-                  >
-                    {TYPE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt === 'all' ? t('allTypes') : t(`type_${opt}`)}
-                      </option>
-                    ))}
-                  </select>
+                    options={TYPE_OPTIONS.map((opt) => ({
+                      value: opt,
+                      label: opt === 'all' ? t('allTypes') : t(`type_${opt}`),
+                    }))}
+                    className="w-full sm:w-40"
+                  />
                 </div>
               </div>
 
