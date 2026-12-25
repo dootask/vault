@@ -1,0 +1,9 @@
+.DS_Store
+*.log
+*.tar.gz
+src/node_modules/
+src/.output/
+src/.nitro/
+src/.tanstack/
+src/dist/
+src/data/
