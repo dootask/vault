@@ -8,6 +8,7 @@ import {
   Trash2,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react'
 import { RoleBadge } from '#/components/VaultBadges'
 import {
@@ -19,6 +20,7 @@ import {
   sendTestNotifyApi,
   upsertVaultMemberApi,
 } from '#/lib/api'
+import { useBackLayer } from '#/lib/back-intercept'
 import {
   confirmAction,
   openUserCardSafe,
@@ -26,6 +28,7 @@ import {
   showToast,
 } from '#/lib/dootask'
 import { useLocale } from '#/lib/i18n'
+import { useAnimatedPresence } from '#/lib/use-animated-presence'
 import type {
   DepartmentLite,
   VaultItem,
@@ -63,12 +66,16 @@ export function VaultSettingsView({
   const [selectedDeptId, setSelectedDeptId] = useState<string>('')
   const [assignRole, setAssignRole] = useState<VaultRole>('viewer')
 
-  // Create vault form
+  // Create vault modal
   const [showCreateVault, setShowCreateVault] = useState(false)
+  const { mounted: vaultModalMounted, state: vaultModalState } =
+    useAnimatedPresence(showCreateVault, 180)
   const [newName, setNewName] = useState('')
   const [newDesc, setNewDesc] = useState('')
   const [newColor, setNewColor] = useState(VAULT_COLORS[0])
   const [creatingVault, setCreatingVault] = useState(false)
+
+  useBackLayer(showCreateVault, () => setShowCreateVault(false))
 
   const [testingNotify, setTestingNotify] = useState(false)
 
@@ -307,70 +314,14 @@ export function VaultSettingsView({
             {isGlobalAdmin && (
               <button
                 type="button"
-                onClick={() => setShowCreateVault((v) => !v)}
-                className="inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--brand)] px-3 text-xs font-medium text-white vt-hover-primary"
+                onClick={() => setShowCreateVault(true)}
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground vt-hover-primary transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>{t('newVaultBtn')}</span>
               </button>
             )}
           </div>
-
-          {showCreateVault && isGlobalAdmin && (
-            <form
-              onSubmit={(e) => void handleCreateVault(e)}
-              className="rounded-xl bg-[var(--block)] p-3.5 space-y-2.5"
-            >
-              <input
-                type="text"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder={t('vaultNameLabel')}
-                className="vt-input"
-                required
-              />
-              <input
-                type="text"
-                value={newDesc}
-                onChange={(e) => setNewDesc(e.target.value)}
-                placeholder={t('vaultDescLabel')}
-                className="vt-input"
-              />
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  {VAULT_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setNewColor(c)}
-                      className={`h-6 w-6 rounded-full border-2 ${
-                        newColor === c
-                          ? 'border-[var(--text)]'
-                          : 'border-transparent'
-                      }`}
-                      style={{ backgroundColor: c }}
-                    />
-                  ))}
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateVault(false)}
-                    className="h-8 rounded-lg bg-[var(--fill)] px-3 text-xs text-[var(--text-2)]"
-                  >
-                    {t('cancel')}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={creatingVault || !newName.trim()}
-                    className="h-8 rounded-lg bg-[var(--brand)] px-3 text-xs font-medium text-white"
-                  >
-                    {t('create')}
-                  </button>
-                </div>
-              </div>
-            </form>
-          )}
 
           <div className="space-y-2">
             {vaults.map((v) => {
@@ -582,6 +533,107 @@ export function VaultSettingsView({
           )}
         </div>
       </div>
+
+      {/* 新建保险库居中弹窗（带进出场平滑缩放过渡，避让胶囊与安全区） */}
+      {vaultModalMounted && isGlobalAdmin && (
+        <div
+          data-state={vaultModalState}
+          onClick={() => setShowCreateVault(false)}
+          style={{
+            paddingTop: 'calc(var(--overlay-top) + 16px)',
+            paddingBottom: 'calc(var(--safe-area-bottom) + 16px)',
+          }}
+          className="vt-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[var(--mask)] px-4"
+        >
+          <div
+            role="dialog"
+            data-state={vaultModalState}
+            aria-label={t('newVaultBtn')}
+            onClick={(e) => e.stopPropagation()}
+            className="vt-modal-panel flex max-h-[calc(100dvh-2rem-var(--overlay-top)-var(--safe-area-bottom))] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl bg-[var(--block)] shadow-[var(--overlay-shadow)]"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--separator)] px-4 py-3">
+              <h3 className="text-sm font-semibold text-[var(--text)]">
+                {t('newVaultBtn')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCreateVault(false)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-2)] vt-hover-fill"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => void handleCreateVault(e)}
+              className="space-y-3 overflow-y-auto p-4"
+            >
+              <label className="block space-y-1">
+                <span className="text-xs font-medium text-[var(--text-2)]">
+                  {t('vaultNameLabel')} *
+                </span>
+                <input
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder={t('vaultNameLabel')}
+                  className="vt-input"
+                  required
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-medium text-[var(--text-2)]">
+                  {t('vaultDescLabel')}
+                </span>
+                <input
+                  type="text"
+                  value={newDesc}
+                  onChange={(e) => setNewDesc(e.target.value)}
+                  placeholder={t('vaultDescLabel')}
+                  className="vt-input"
+                />
+              </label>
+              <div className="space-y-1.5">
+                <span className="text-xs font-medium text-[var(--text-2)]">
+                  {t('vaultColorLabel')}
+                </span>
+                <div className="flex items-center gap-2">
+                  {VAULT_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setNewColor(c)}
+                      className={`h-6 w-6 rounded-full border-2 transition-transform ${
+                        newColor === c
+                          ? 'scale-110 border-[var(--text)]'
+                          : 'border-transparent'
+                      }`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateVault(false)}
+                  className="h-9 rounded-lg bg-[var(--fill)] px-4 text-xs font-medium text-[var(--text-2)] vt-hover-fill"
+                >
+                  {t('cancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingVault || !newName.trim()}
+                  className="h-9 rounded-full bg-primary px-5 text-[13px] font-medium text-primary-foreground vt-hover-primary disabled:opacity-50"
+                >
+                  {t('create')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

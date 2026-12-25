@@ -10,6 +10,7 @@ import {
   evaluateClientPasswordStrength,
   generateClientPassword,
 } from '#/lib/password-gen'
+import { useAnimatedPresence } from '#/lib/use-animated-presence'
 import type { CredentialMeta, CredentialType, VaultItem } from '#/lib/types'
 
 interface Props {
@@ -38,6 +39,7 @@ export function CredentialFormDrawer({
   onSaved,
 }: Props) {
   const { t } = useLocale()
+  const { mounted, state: animState } = useAnimatedPresence(open, 200)
   const writableVaults = vaults.filter(
     (v) => v.myRole === 'editor' || v.myRole === 'admin',
   )
@@ -132,7 +134,7 @@ export function CredentialFormDrawer({
     )
   }, [showGen, genLength, genUpper, genLower, genNum, genSym])
 
-  if (!open) return null
+  if (!mounted) return null
 
   function regenerate() {
     setGenPreview(
@@ -219,12 +221,15 @@ export function CredentialFormDrawer({
   const pwdStrength = evaluateClientPasswordStrength(password || apiKey)
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[var(--mask)]">
+    <div
+      data-state={animState}
+      className="vt-backdrop fixed inset-0 z-50 flex justify-end bg-[var(--mask)]"
+    >
       <div className="flex-1" onClick={onClose} />
       <aside
         role="dialog"
-        data-state="open"
-        className="flex h-full w-full max-w-[540px] flex-col bg-[var(--canvas)] shadow-[var(--drawer-shadow)]"
+        data-state={animState}
+        className="vt-drawer-panel flex h-full w-full max-w-[540px] flex-col bg-[var(--canvas)] shadow-[var(--drawer-shadow)]"
       >
         <header className="vt-drawer-header border-b border-[var(--separator)] bg-[var(--block)]">
           <button

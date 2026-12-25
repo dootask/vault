@@ -245,25 +245,70 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding-top: var(--capsule-top);
+    padding-top: var(--capsule-top, 12px);
     padding-bottom: 10px;
     padding-left: 16px;
-    padding-right: var(--capsule-inset);
-    min-height: calc(var(--capsule-top) + var(--capsule-height) + 10px);
+    padding-right: var(--capsule-inset, 16px);
+    border-bottom: 1px solid var(--border);
+    min-height: calc(var(--capsule-top, 12px) + var(--capsule-height, 30px) + 10px);
     flex-shrink: 0;
   }
 
-  @media (min-width: 768px) {
-    .vt-app-header {
-      padding-left: 24px;
-      padding-bottom: 12px;
-      min-height: calc(var(--capsule-top) + var(--capsule-height) + 12px);
-    }
+  .vt-header-btn {
+    height: var(--capsule-height, 30px);
+    min-height: 28px;
   }
 
-  .vt-header-btn {
-    height: var(--capsule-height);
-    min-height: 28px;
+  /* 遮罩层与抽屉/居中弹窗丝滑进出场动画 */
+  .vt-backdrop {
+    opacity: 0;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    transition: opacity 160ms ease-in;
+  }
+
+  .vt-backdrop[data-state='open'] {
+    opacity: 1;
+    transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vt-drawer-panel {
+    transform: translateX(100%);
+    transition: transform 180ms cubic-bezier(0.4, 0, 1, 1);
+    will-change: transform;
+  }
+
+  .vt-drawer-panel[data-state='open'] {
+    transform: translateX(0);
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vt-modal-panel {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transition:
+      opacity 150ms ease-in,
+      transform 150ms ease-in;
+    will-change: opacity, transform;
+  }
+
+  .vt-modal-panel[data-state='open'] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vt-backdrop,
+    .vt-backdrop[data-state='open'],
+    .vt-drawer-panel,
+    .vt-drawer-panel[data-state='open'],
+    .vt-modal-panel,
+    .vt-modal-panel[data-state='open'] {
+      transition-duration: 0ms !important;
+    }
   }
 
   .vt-drawer-header {

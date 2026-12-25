@@ -32,6 +32,7 @@ import {
 } from '#/lib/dootask'
 import { holdDrawerCapsule } from '#/lib/host-layout'
 import { useLocale } from '#/lib/i18n'
+import { useAnimatedPresence } from '#/lib/use-animated-presence'
 import type { CredentialMeta, SecretPayload, TotpResult } from '#/lib/types'
 
 interface Props {
@@ -96,6 +97,9 @@ export function CredentialDetailDrawer({
   onDeleted,
 }: Props) {
   const { t } = useLocale()
+  const isOpen = Boolean(item)
+  const { mounted, state: animState } = useAnimatedPresence(isOpen, 200)
+  const [displayItem, setDisplayItem] = useState<CredentialMeta | null>(item)
   const [secrets, setSecrets] = useState<SecretPayload | null>(null)
   const [revealing, setRevealing] = useState(false)
   const [totp, setTotp] = useState<TotpResult | null>(null)
@@ -104,12 +108,16 @@ export function CredentialDetailDrawer({
   const [copiedField, setCopiedField] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  useBackLayer(Boolean(item), onClose)
+  useEffect(() => {
+    if (item) setDisplayItem(item)
+  }, [item])
+
+  useBackLayer(isOpen, onClose)
 
   useEffect(() => {
-    if (!item) return
+    if (!isOpen) return
     return holdDrawerCapsule()
-  }, [item])
+  }, [isOpen])
 
   // 切换凭据时立刻清空已解密的敏感数据
   useEffect(() => {
@@ -148,10 +156,11 @@ export function CredentialDetailDrawer({
     return () => window.clearInterval(interval)
   }, [totp, item])
 
-  if (!item) return null
+  if (!mounted || !displayItem) return null
 
-  const canEdit = item.myRole === 'editor' || item.myRole === 'admin'
-  const canDelete = item.myRole === 'admin'
+  const activeItem = item ?? displayItem
+  const canEdit = activeItem.myRole === 'editor' || activeItem.myRole === 'admin'
+  const canDelete = activeItem.myRole === 'admin'
 
   async function handleRevealToggle() {
     if (!item) return
@@ -275,18 +284,18 @@ export function CredentialDetailDrawer({
     present: boolean
     multiline?: boolean
   }> = [
-    { key: 'password', label: t('fieldPassword'), present: item.hasPassword },
-    { key: 'apiKey', label: t('fieldApiKey'), present: item.hasApiKey },
+    { key: 'password', label: t('fieldPassword'), present: activeItem.hasPassword },
+    { key: 'apiKey', label: t('fieldApiKey'), present: activeItem.hasApiKey },
     {
       key: 'privateKey',
       label: t('fieldPrivateKey'),
-      present: item.hasPrivateKey,
+      present: activeItem.hasPrivateKey,
       multiline: true,
     },
     {
       key: 'certificate',
       label: t('fieldCertificate'),
-      present: item.hasCertificate,
+      present: activeItem.hasCertificate,
       multiline: true,
     },
     {
@@ -297,7 +306,7 @@ export function CredentialDetailDrawer({
     {
       key: 'notes',
       label: t('fieldNotes'),
-      present: item.hasNotes,
+      present: activeItem.hasNotes,
       multiline: true,
     },
   ]
@@ -310,13 +319,16 @@ export function CredentialDetailDrawer({
     : ''
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[var(--mask)]">
+    <div
+      data-state={animState}
+      className="vt-backdrop fixed inset-0 z-50 flex justify-end bg-[var(--mask)]"
+    >
       <div className="flex-1" onClick={onClose} />
       <aside
         role="dialog"
-        data-state="open"
-        aria-label={item.title}
-        className="flex h-full w-full max-w-[540px] flex-col bg-[var(--canvas)] shadow-[var(--drawer-shadow)]"
+        data-state={animState}
+        aria-label={activeItem.title}
+        className="vt-drawer-panel flex h-full w-full max-w-[540px] flex-col bg-[var(--canvas)] shadow-[var(--drawer-shadow)]"
       >
         {/* 顶栏：左侧关闭按钮，右侧避让宿主胶囊 */}
         <header className="vt-drawer-header border-b border-[var(--separator)] bg-[var(--block)]">
@@ -331,14 +343,14 @@ export function CredentialDetailDrawer({
           </button>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-semibold text-[var(--text)]">
-              {item.title}
+              {activeItem.title}
             </h2>
           </div>
           <div className="flex items-center gap-1.5">
             {canEdit && (
               <button
                 type="button"
-                onClick={() => onEdit(item)}
+                onClick={() => onEdit(activeItem)}
                 className="vt-header-btn inline-flex items-center gap-1 rounded-lg bg-[var(--fill)] px-2.5 text-xs font-medium text-[var(--text)] vt-hover-fill"
               >
                 <Pencil className="h-3.5 w-3.5" />
@@ -364,21 +376,21 @@ export function CredentialDetailDrawer({
           {/* 元信息标签条 */}
           <div className="rounded-xl bg-[var(--block)] p-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <CredentialTypeBadge type={item.type} />
+              <CredentialTypeBadge type={activeItem.type} />
               <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--fill)] px-2 py-0.5 text-xs font-medium text-[var(--text-2)]">
                 <span
                   className="h-2 w-2 rounded-full shrink-0"
-                  style={{ backgroundColor: item.vaultColor }}
+                  style={{ backgroundColor: activeItem.vaultColor }}
                 />
-                {item.vaultName}
+                {activeItem.vaultName}
               </span>
-              <RoleBadge role={item.myRole} />
-              <StrengthBadge strength={item.passwordStrength} />
+              <RoleBadge role={activeItem.myRole} />
+              <StrengthBadge strength={activeItem.passwordStrength} />
             </div>
 
-            {item.tags.length > 0 && (
+            {activeItem.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
-                {item.tags.map((tag) => (
+                {activeItem.tags.map((tag) => (
                   <span
                     key={tag}
                     className="rounded-md bg-[var(--fill-subtle)] px-2 py-0.5 text-[11px] text-[var(--text-2)]"
@@ -391,19 +403,19 @@ export function CredentialDetailDrawer({
 
             {/* 账号 / 网址 / 主机 */}
             <div className="space-y-2 pt-1">
-              {item.username && (
+              {activeItem.username && (
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--block-2)] px-3 py-2">
                   <div className="min-w-0">
                     <div className="text-[11px] text-[var(--text-3)]">
                       {t('fieldUsername')}
                     </div>
                     <div className="truncate font-mono text-sm text-[var(--text)]">
-                      {item.username}
+                      {activeItem.username}
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => void handleCopyPlain(item.username, 'username')}
+                    onClick={() => void handleCopyPlain(activeItem.username, 'username')}
                     className="inline-flex h-7 items-center gap-1 rounded-md bg-[var(--fill)] px-2 text-xs text-[var(--text-2)] vt-hover-fill shrink-0"
                   >
                     {copiedField === 'username' ? (
@@ -416,19 +428,19 @@ export function CredentialDetailDrawer({
                 </div>
               )}
 
-              {item.url && (
+              {activeItem.url && (
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--block-2)] px-3 py-2">
                   <div className="min-w-0">
                     <div className="text-[11px] text-[var(--text-3)]">
                       {t('fieldUrl')}
                     </div>
                     <div className="truncate text-sm text-[var(--link)]">
-                      {item.url}
+                      {activeItem.url}
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => void openExternalUrl(item.url)}
+                    onClick={() => void openExternalUrl(activeItem.url)}
                     className="inline-flex h-7 items-center gap-1 rounded-md bg-[var(--info-soft)] px-2.5 text-xs font-medium text-[var(--info-text)] shrink-0"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -437,22 +449,22 @@ export function CredentialDetailDrawer({
                 </div>
               )}
 
-              {(item.host || item.port) && (
+              {(activeItem.host || activeItem.port) && (
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-[var(--block-2)] px-3 py-2">
                   <div className="min-w-0">
                     <div className="text-[11px] text-[var(--text-3)]">
                       {t('fieldHost')}
                     </div>
                     <div className="truncate font-mono text-sm text-[var(--text)]">
-                      {item.host}
-                      {item.port ? `:${item.port}` : ''}
+                      {activeItem.host}
+                      {activeItem.port ? `:${activeItem.port}` : ''}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() =>
                       void handleCopyPlain(
-                        `${item.host}${item.port ? `:${item.port}` : ''}`,
+                        `${activeItem.host}${activeItem.port ? `:${activeItem.port}` : ''}`,
                         'host',
                       )
                     }
@@ -471,7 +483,7 @@ export function CredentialDetailDrawer({
           </div>
 
           {/* 共享 TOTP 2FA 动态验证码卡片 */}
-          {item.hasTotp && (
+          {activeItem.hasTotp && (
             <div className="rounded-xl bg-[var(--block)] p-3.5">
               <div className="flex items-center justify-between gap-2 mb-2.5">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text)]">
@@ -621,16 +633,16 @@ export function CredentialDetailDrawer({
           <div className="rounded-xl bg-[var(--block)] p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                {item.expiryStatus === 'expired' ||
-                item.expiryStatus === 'expiring' ? (
+                {activeItem.expiryStatus === 'expired' ||
+                activeItem.expiryStatus === 'expiring' ? (
                   <ShieldAlert className="h-4 w-4 text-[var(--warning-text)]" />
                 ) : (
                   <CalendarClock className="h-4 w-4 text-[var(--text-3)]" />
                 )}
                 <ExpiryBadge
-                  status={item.expiryStatus}
-                  daysLeft={item.daysLeft}
-                  expiresAt={item.expiresAt}
+                  status={activeItem.expiryStatus}
+                  daysLeft={activeItem.daysLeft}
+                  expiresAt={activeItem.expiresAt}
                 />
               </div>
               <button
