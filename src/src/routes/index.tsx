@@ -110,21 +110,34 @@ function VaultHomePage() {
     return () => window.clearTimeout(timer)
   }, [me, tab, loadItems])
 
-  // 消费机器人预警卡片直达的 ?itemId= 参数，并清理 URL 避免刷新重复弹回
+  // 消费机器人预警卡片直达的 ?tab= / ?itemId= 一次性深链参数，并立即清理 URL（保留 theme/lang 等系统参数）
   useEffect(() => {
     if (!me || typeof window === 'undefined') return
     const url = new URL(window.location.href)
+    const targetTab = url.searchParams.get('tab')
     const targetItemId = url.searchParams.get('itemId')
-    if (!targetItemId) return
+    if (!targetTab && !targetItemId) return
+
+    url.searchParams.delete('tab')
     url.searchParams.delete('itemId')
     window.history.replaceState({}, '', url.toString())
 
-    void fetchItemMetaApi(targetItemId)
-      .then((res) => {
-        setTab('credentials')
-        setDetailItem(res.item)
-      })
-      .catch(() => {})
+    if (
+      targetTab === 'credentials' ||
+      targetTab === 'audit' ||
+      targetTab === 'settings'
+    ) {
+      setTab(targetTab)
+    }
+
+    if (targetItemId) {
+      void fetchItemMetaApi(targetItemId)
+        .then((res) => {
+          setTab('credentials')
+          setDetailItem(res.item)
+        })
+        .catch(() => {})
+    }
   }, [me])
 
   const canCreateCredential = useMemo(() => {
