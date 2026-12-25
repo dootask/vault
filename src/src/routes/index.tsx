@@ -149,8 +149,8 @@ function VaultHomePage() {
 
   return (
     <div className="flex h-full min-h-screen w-full flex-col overflow-x-hidden bg-[var(--canvas)] text-[var(--text)]">
-      {/* 沉浸式顶栏：统一分段胶囊轨风格，严格对齐宿主胶囊，无手动语言切换按钮 */}
-      <header className="vt-app-header bg-[var(--block)]">
+      {/* 沉浸式顶栏：通透无底色无底边，统一分段胶囊轨风格，严格对齐宿主胶囊 */}
+      <header className="vt-app-header">
         <div className="flex min-w-0 items-center gap-2">
           <div className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Shield className="h-4 w-4" />
@@ -160,7 +160,7 @@ function VaultHomePage() {
           </h1>
         </div>
 
-        {/* 桌面端一级页签（统一分段胶囊轨） */}
+        {/* 桌面端一级页签（统一灰底白激活分段胶囊轨） */}
         <nav
           aria-label="Primary"
           className="hidden md:ml-4 md:inline-flex items-center gap-0.5 rounded-xl bg-muted/80 p-0.5 border border-border/40"
@@ -180,7 +180,7 @@ function VaultHomePage() {
                 onClick={() => setTab(key)}
                 className={`inline-flex items-center justify-center gap-1.5 h-[28px] px-3 rounded-[10px] text-[13px] font-medium transition-all duration-150 whitespace-nowrap ${
                   active
-                    ? 'bg-background text-foreground shadow-xs font-semibold'
+                    ? 'bg-[var(--segment)] text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -213,8 +213,8 @@ function VaultHomePage() {
         </div>
       </header>
 
-      {/* 移动端一级页签（顶栏下方紧凑横排分段胶囊轨，零横向溢出） */}
-      <div className="border-b border-border bg-[var(--block)] px-4 py-2 md:hidden">
+      {/* 移动端一级页签（顶栏下方通透紧凑横排分段胶囊轨，零横向溢出） */}
+      <div className="px-4 pb-2 md:hidden">
         <div className="grid grid-cols-3 items-center gap-0.5 rounded-xl bg-muted/80 p-0.5 border border-border/40">
           {(
             [
@@ -231,7 +231,7 @@ function VaultHomePage() {
                 onClick={() => setTab(key)}
                 className={`inline-flex items-center justify-center gap-1 h-[28px] px-2 rounded-[10px] text-[13px] font-medium transition-all duration-150 whitespace-nowrap min-w-0 ${
                   active
-                    ? 'bg-background text-foreground shadow-xs font-semibold'
+                    ? 'bg-[var(--segment)] text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
