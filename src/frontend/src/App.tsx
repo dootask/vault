@@ -274,7 +274,7 @@ export function App() {
       {/* 沉浸式顶栏：通透无底色无底边，统一分段胶囊轨风格，严格对齐宿主胶囊 */}
       <header className="vt-app-header">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white shadow-xs" style={{ backgroundColor: '#4A586E' }}>
             <Shield className="h-4 w-4" />
           </div>
           <h1 className="truncate text-[15px] font-semibold tracking-tight text-foreground">

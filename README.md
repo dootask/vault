@@ -1,11 +1,38 @@
 # Team Credential & Secret Vault
 
-A security-first team password, API key, certificate, and shared 2FA (TOTP) vault plugin for DooTask.
+Stop sharing passwords in chats or spreadsheets. Store team credentials securely with role-based vaults, shared 2FA codes, and full audit trails.
 
-## Highlights
+<!-- github-only-start -->
+![Team Credential & Secret Vault Preview](docs/preview.png)
+<!-- github-only-end -->
 
-- **Multi-Vault RBAC**: Organize credentials into isolated vaults (e.g. DevOps Production, Media & Marketing, Finance) and grant per-vault `viewer`, `editor`, or `admin` roles to DooTask users and departments.
-- **5 Credential Types & Password Generator**: Store Web/SaaS logins, API Keys/Tokens, Server/Database connections, SSL Certificates/Keys, and Secure Notes with a built-in strong password generator.
-- **Shared TOTP 2FA Authenticator**: Paste a Base32 secret or `otpauth://totp/...` URI to compute live RFC 6238 6-digit codes with a 30-second countdown ring—no more chasing admins for SMS/authenticator codes on shared team accounts.
-- **AES-256-GCM Encryption & Immutable Audit**: All secrets are encrypted server-side with unique 12-byte IVs and authenticated tags before hitting SQLite. List endpoints never expose plaintext; every reveal, copy, TOTP read, edit, or permission change is synchronously logged.
-- **Expiry Rotation Alerts**: Set expiration/rotation dates and advance reminder days. Background scans push alert cards via DooTask bot (never containing plaintext secrets), update the menu badge count, and support one-click rotation task creation.
+## Key Features
+
+- **Multi-Vault Access Control**: Organize credentials by team or environment with member and department permissions.
+- **Shared 2FA Codes**: Generate live two-factor verification codes directly in the vault for authorized teammates.
+- **Password Generator & Quick Copy**: Create strong random passwords and copy credentials in one click.
+- **Expiry & Rotation Alerts**: Set expiration dates on keys and certificates to get timely renewal reminders.
+- **Complete Audit Trail**: Track every view, copy, edit, and permission change for security compliance.
+
+## Ideal For
+
+- Engineering & Ops: server logins, cloud keys, and staging environment secrets
+- Marketing & Social: shared brand accounts and team-accessible 2FA codes
+- Admin & Operations: vendor portals, domains, and SaaS subscription logins
+
+## Quick Start
+
+1. Create dedicated vaults by department or project and assign team access.
+2. Store logins, notes, optional 2FA secrets, and expiration dates.
+3. Authorized members search and copy safely while admins review activity in Audit Logs.
+
+<!-- github-only-start -->
+---
+
+## About DooTask
+
+This plugin is built for **[DooTask](https://github.com/kuaifan/dootask)**, an open-source project collaboration and team messaging platform. Install it with one click from the DooTask App Store.
+
+- Main Repository: [https://github.com/kuaifan/dootask](https://github.com/kuaifan/dootask)
+- Website: [https://www.dootask.com](https://www.dootask.com)
+<!-- github-only-end -->

@@ -2,8 +2,8 @@ name:
   en: Team Credential & Secret Vault
   zh: 团队账号与密钥保险箱
 description:
-  en: Team credential and secret vault with AES-256-GCM server-side encryption, multi-vault user/department RBAC, shared RFC 6238 TOTP 2FA codes, password generator, expiry rotation alerts, and immutable audit logs.
-  zh: 面向团队的账号与密钥保险箱，支持服务端 AES-256-GCM 强加密、多保险库按成员/部门分权隔离、共享 TOTP 2FA 动态验证码、强密码生成器、密钥到期轮换预警与全链路不可篡改审计日志。
+  en: Shared team password and secret vault with access control, shared 2FA codes, rotation alerts, and audit logs.
+  zh: 团队账号与密钥保险箱，支持分库授权、共享动态验证码、到期提醒及审计。
 author: kuaifan
 website: https://www.dootask.com/
 github: https://github.com/dootask/vault
