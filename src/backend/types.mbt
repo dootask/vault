@@ -3,7 +3,7 @@
 /// for DooTask Vault MoonBit 1.0 Native backend.
 
 ///|
-pub const APP_VERSION : String = "0.2.1"
+pub const APP_VERSION : String = "0.2.2"
 
 ///|
 pub const DEFAULT_BOT_NAME : String = "密钥保险箱"
