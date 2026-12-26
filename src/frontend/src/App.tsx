@@ -215,7 +215,7 @@ export function App() {
       </header>
 
       {/* 移动端一级页签（顶栏下方通透紧凑横排分段胶囊轨，零横向溢出） */}
-      <div className="px-4 pb-2 md:hidden">
+      <div className="shrink-0 bg-transparent px-4 pt-0 pb-3 md:hidden">
         <div className="grid grid-cols-3 items-center gap-0.5 rounded-xl bg-muted/80 p-0.5 border border-border/40">
           {(
             [
@@ -248,8 +248,8 @@ export function App() {
         </div>
       </div>
 
-      {/* 主内容区（header.bottom -> firstContentBlock.top = 16px） */}
-      <main className="vt-safe-bottom mx-auto w-full max-w-[1200px] flex-1 space-y-3 px-4 pt-4 pb-4 md:px-6 md:pt-4 md:pb-6">
+      {/* 主内容区（移动端 pt-0 承接 12px，桌面端 md:pt-4 精确 16px，左右与顶栏对齐） */}
+      <main className="vt-safe-bottom w-full flex-1 space-y-3 px-4 pt-0 pb-4 md:px-6 md:pt-4 md:pb-6">
         {meLoading ? (
           <div className="rounded-xl bg-[var(--block)] p-10 text-center text-sm text-[var(--text-3)]">
             {t('loading')}
