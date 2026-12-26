@@ -386,12 +386,12 @@ export function VaultSettingsView({
                   onClick={() => {
                     if (isAdmin) setSelectedVaultId(v.id)
                   }}
-                  className={`rounded-xl bg-[var(--block)] p-3.5 transition-colors ${
+                  className={`rounded-xl bg-[var(--block)] p-3.5 transition ${
                     isAdmin ? 'cursor-pointer' : ''
                   } ${
                     selected
                       ? 'ring-2 ring-[var(--brand)]'
-                      : 'vt-hover-block'
+                      : 'vt-card-hover'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">

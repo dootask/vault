@@ -22,7 +22,7 @@
   --canvas: #f2f3f5;
   --block: #ffffff;
   --block-2: #f7f8fa;
-  --block-hover: #f0f1f4;
+  --block-hover: #f7f8fa;
   --segment: #ffffff;
   --surface: #ffffff;
   --overlay: #ffffff;
@@ -460,6 +460,14 @@
   }
   .vt-hover-block:hover {
     background-color: var(--block-hover);
+  }
+  .vt-card-hover:hover {
+    background-color: var(--block);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06), inset 0 0 0 1px rgba(132, 197, 106, 0.35);
+  }
+  html.dark .vt-card-hover:hover {
+    background-color: var(--block);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(132, 197, 106, 0.45);
   }
   .vt-hover-primary:hover {
     background-color: var(--brand-hover);
