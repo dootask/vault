@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Search, Shield } from 'lucide-react'
 import { AppSelect } from '#/components/ui/AppSelect'
+import { UserAvatar } from '#/components/UserAvatar'
 import { AuditActionBadge } from '#/components/VaultBadges'
 import { fetchAuditLogsApi } from '#/lib/api'
-import { openUserCardSafe, showToast } from '#/lib/dootask'
+import {
+  fetchDooTaskUserProfiles,
+  openUserCardSafe,
+  showToast,
+} from '#/lib/dootask'
 import { useLocale } from '#/lib/i18n'
 import type { AuditAction, AuditLogEntry, VaultItem } from '#/lib/types'
 
@@ -42,6 +47,33 @@ export function AuditLogsView({ vaults, canViewAudit }: Props) {
     () => auditCache.get(cacheKey) ?? [],
   )
   const [loading, setLoading] = useState(() => !auditCache.has(cacheKey))
+  const [actorAvatars, setActorAvatars] = useState<Record<number, string>>({})
+
+  useEffect(() => {
+    const ids = items
+      .map((log) => log.actorId)
+      .filter((id): id is number => Boolean(id && id > 0))
+    if (ids.length === 0) return
+    let cancelled = false
+    void fetchDooTaskUserProfiles(ids).then((profiles) => {
+      if (cancelled) return
+      setActorAvatars((prev) => {
+        const next = { ...prev }
+        let changed = false
+        for (const [idStr, profile] of Object.entries(profiles)) {
+          const uid = Number(idStr)
+          if (profile.userimg && next[uid] !== profile.userimg) {
+            next[uid] = profile.userimg
+            changed = true
+          }
+        }
+        return changed ? next : prev
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [items])
 
   useEffect(() => {
     if (!canViewAudit) {
@@ -91,17 +123,17 @@ export function AuditLogsView({ vaults, canViewAudit }: Props) {
     <div className="space-y-3">
       {/* 筛选条 */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        <div className="relative flex-1 min-w-0">
+        <div className="relative w-full md:flex-1 min-w-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-3)]" />
           <input
             type="text"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder={t('auditSearchPlaceholder')}
-            className="vt-input with-icon"
+            className="vt-input with-icon h-9 md:h-8"
           />
         </div>
-        <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
+        <div className="flex flex-wrap items-center gap-2">
           <AppSelect
             variant="pill"
             value={vaultId}
@@ -114,7 +146,7 @@ export function AuditLogsView({ vaults, canViewAudit }: Props) {
                 dotColor: v.color,
               })),
             ]}
-            className="w-full md:w-44"
+            className="flex-1 min-w-[136px] md:flex-none md:w-44"
           />
           <AppSelect
             variant="pill"
@@ -124,7 +156,7 @@ export function AuditLogsView({ vaults, canViewAudit }: Props) {
               value: act,
               label: act === 'all' ? t('allActions') : t(`action_${act}`),
             }))}
-            className="w-full md:w-36"
+            className="flex-1 min-w-[128px] md:flex-none md:w-36"
           />
         </div>
       </div>
@@ -162,9 +194,15 @@ export function AuditLogsView({ vaults, canViewAudit }: Props) {
                         <button
                           type="button"
                           onClick={() => void openUserCardSafe(log.actorId!)}
-                          className="font-medium text-[var(--text)] hover:text-[var(--primary-text)]"
+                          className="inline-flex items-center gap-2 font-medium text-[var(--text)] hover:text-[var(--primary-text)]"
                         >
-                          {log.actorName || `#${log.actorId}`}
+                          <UserAvatar
+                            name={log.actorName || `#${log.actorId}`}
+                            avatar={actorAvatars[log.actorId] || log.actorAvatar}
+                            seed={log.actorId}
+                            size="sm"
+                          />
+                          <span>{log.actorName || `#${log.actorId}`}</span>
                         </button>
                       ) : (
                         <span className="text-[var(--text-2)]">
@@ -213,15 +251,21 @@ export function AuditLogsView({ vaults, canViewAudit }: Props) {
                 <div className="text-xs text-[var(--text-2)] break-words">
                   {log.detail}
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-[var(--text-3)]">
-                  <span>{log.vaultName}</span>
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-3)]">
+                  <span className="truncate">{log.vaultName}</span>
                   {log.actorId ? (
                     <button
                       type="button"
                       onClick={() => void openUserCardSafe(log.actorId!)}
-                      className="font-medium text-[var(--text-2)]"
+                      className="inline-flex items-center gap-1.5 font-medium text-[var(--text-2)] shrink-0"
                     >
-                      {log.actorName}
+                      <UserAvatar
+                        name={log.actorName || `#${log.actorId}`}
+                        avatar={actorAvatars[log.actorId] || log.actorAvatar}
+                        seed={log.actorId}
+                        size="sm"
+                      />
+                      <span>{log.actorName || `#${log.actorId}`}</span>
                     </button>
                   ) : (
                     <span>{log.actorName}</span>

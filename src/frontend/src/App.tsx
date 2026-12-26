@@ -276,7 +276,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setVaultId('all')}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  className={`inline-flex h-9 md:h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                     vaultId === 'all'
                       ? 'bg-[var(--brand)] text-white'
                       : 'bg-[var(--block)] text-[var(--text-2)] vt-hover-block'
@@ -294,7 +294,7 @@ export function App() {
                       key={v.id}
                       type="button"
                       onClick={() => setVaultId(v.id)}
-                      className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                      className={`inline-flex h-9 md:h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                         active
                           ? 'bg-[var(--brand)] text-white'
                           : 'bg-[var(--block)] text-[var(--text-2)] vt-hover-block'
@@ -315,19 +315,19 @@ export function App() {
 
               {/* 搜索 + 快捷视图 + 类型筛选 */}
               <div className="flex flex-col gap-2 md:flex-row md:items-center">
-                <div className="relative flex-1 min-w-0">
+                <div className="relative w-full md:flex-1 min-w-0">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-3)]" />
                   <input
                     type="text"
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
                     placeholder={t('searchPlaceholder')}
-                    className="vt-input with-icon"
+                    className="vt-input with-icon h-9 md:h-8"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex rounded-lg bg-[var(--fill)] p-0.5">
+                  <div className="inline-flex h-9 md:h-8 items-center rounded-lg bg-[var(--fill)] p-0.5 max-w-full overflow-x-auto vt-no-scrollbar">
                     {(
                       [
                         ['all', `${t('filterAll')} (${counts.all})`],
@@ -342,7 +342,7 @@ export function App() {
                         key={k}
                         type="button"
                         onClick={() => setQuickFilter(k)}
-                        className={`h-7 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                        className={`h-full rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
                           quickFilter === k
                             ? 'bg-[var(--segment)] text-[var(--text)] shadow-[var(--segment-shadow)]'
                             : 'text-[var(--text-2)]'
@@ -363,7 +363,7 @@ export function App() {
                       value: opt,
                       label: opt === 'all' ? t('allTypes') : t(`type_${opt}`),
                     }))}
-                    className="w-full sm:w-40"
+                    className="w-auto min-w-[136px] sm:w-44"
                   />
                 </div>
               </div>

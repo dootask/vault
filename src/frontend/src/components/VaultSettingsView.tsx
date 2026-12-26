@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { AppSelect } from '#/components/ui/AppSelect'
+import { UserAvatar } from '#/components/UserAvatar'
 import { RoleBadge } from '#/components/VaultBadges'
 import {
   createVaultApi,
@@ -24,6 +25,7 @@ import {
 import { useBackLayer } from '#/lib/back-intercept'
 import {
   confirmAction,
+  fetchDooTaskUserProfiles,
   openUserCardSafe,
   pickDooTaskUsers,
   showToast,
@@ -74,6 +76,7 @@ export function VaultSettingsView({
   )
   const [selectedDeptId, setSelectedDeptId] = useState<string>('')
   const [assignRole, setAssignRole] = useState<VaultRole>('viewer')
+  const [userAvatars, setUserAvatars] = useState<Record<number, string>>({})
 
   // Create vault modal
   const [showCreateVault, setShowCreateVault] = useState(false)
@@ -136,6 +139,33 @@ export function VaultSettingsView({
       cancelled = true
     }
   }, [selectedVaultId])
+
+  // 通过 DooTask fetchUsers 补全已授权成员的真实头像 userimg
+  useEffect(() => {
+    const userIds = members
+      .filter((m) => m.targetType === 'user' && m.targetId > 0)
+      .map((m) => m.targetId)
+    if (userIds.length === 0) return
+    let cancelled = false
+    void fetchDooTaskUserProfiles(userIds).then((profiles) => {
+      if (cancelled) return
+      setUserAvatars((prev) => {
+        const next = { ...prev }
+        let changed = false
+        for (const [idStr, profile] of Object.entries(profiles)) {
+          const uid = Number(idStr)
+          if (profile.userimg && next[uid] !== profile.userimg) {
+            next[uid] = profile.userimg
+            changed = true
+          }
+        }
+        return changed ? next : prev
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [members])
 
   const activeVault =
     adminVaults.find((v) => v.id === selectedVaultId) ?? null
@@ -318,9 +348,9 @@ export function VaultSettingsView({
             type="button"
             onClick={() => void handleTestNotify()}
             disabled={testingNotify}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary-soft)] px-3.5 text-xs font-medium text-[var(--primary-text)] shrink-0"
+            className="inline-flex h-9 md:h-8 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary-soft)] px-3.5 text-[13px] md:text-xs font-medium text-[var(--primary-text)] hover:bg-[var(--primary-soft-hover)] transition-colors whitespace-nowrap shrink-0"
           >
-            <BellRing className="h-3.5 w-3.5" />
+            <BellRing className="h-3.5 w-3.5 shrink-0" />
             <span>{t('testNotifyBtn')}</span>
           </button>
         </div>
@@ -338,9 +368,9 @@ export function VaultSettingsView({
               <button
                 type="button"
                 onClick={() => setShowCreateVault(true)}
-                className="inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground vt-hover-primary transition-colors"
+                className="inline-flex h-9 md:h-8 items-center justify-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground vt-hover-primary transition-colors whitespace-nowrap shrink-0"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5 shrink-0" />
                 <span>{t('newVaultBtn')}</span>
               </button>
             )}
@@ -426,54 +456,53 @@ export function VaultSettingsView({
 
               {/* 添加授权控件 */}
               <div className="rounded-lg bg-[var(--block-2)] p-3 space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-[var(--text-2)]">
-                    {t('pickRoleLabel')}:
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-[var(--text-2)] whitespace-nowrap shrink-0">
+                    {t('pickRoleLabel')}
                   </span>
-                  <AppSelect
-                    variant="field"
-                    value={assignRole}
-                    onValueChange={(v) => setAssignRole(v as VaultRole)}
-                    options={[
-                      { value: 'viewer', label: t('role_viewer') },
-                      { value: 'editor', label: t('role_editor') },
-                      { value: 'admin', label: t('role_admin') },
-                    ]}
-                    className="!w-28"
-                  />
+                  <div className="min-w-[116px] flex-1 sm:flex-none sm:w-32">
+                    <AppSelect
+                      variant="field"
+                      value={assignRole}
+                      onValueChange={(v) => setAssignRole(v as VaultRole)}
+                      options={[
+                        { value: 'viewer', label: t('role_viewer') },
+                        { value: 'editor', label: t('role_editor') },
+                        { value: 'admin', label: t('role_admin') },
+                      ]}
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() => void handlePickUsers()}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 text-xs font-medium text-white vt-hover-primary"
+                    className="inline-flex h-10 md:h-8 items-center justify-center gap-1.5 rounded-[10px] md:rounded-lg bg-[var(--brand)] px-3.5 text-sm md:text-[13px] font-medium text-white vt-hover-primary transition-colors whitespace-nowrap shrink-0"
                   >
-                    <UserPlus className="h-3.5 w-3.5" />
+                    <UserPlus className="h-3.5 w-3.5 shrink-0" />
                     <span>{t('addUsersBtn')}</span>
                   </button>
                 </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">
                     <AppSelect
                       variant="field"
                       value={selectedDeptId}
                       onValueChange={setSelectedDeptId}
                       placeholder={t('deptSelectPlaceholder')}
-                      options={[
-                        { value: '', label: t('deptSelectPlaceholder') },
-                        ...departments.map((d) => ({
-                          value: String(d.id),
-                          label: `${'— '.repeat(Math.min(d.level, 4))}${d.name} (${d.totalCount})`,
-                        })),
-                      ]}
+                      disabled={departments.length === 0}
+                      options={departments.map((d) => ({
+                        value: String(d.id),
+                        label: `${'— '.repeat(Math.min(d.level, 4))}${d.name} (${d.totalCount})`,
+                      }))}
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => void handleAddDepartment()}
                     disabled={!selectedDeptId}
-                    className="inline-flex h-9 md:h-8 items-center justify-center gap-1.5 rounded-lg bg-[var(--fill)] px-3 text-xs font-medium text-[var(--text)] vt-hover-fill disabled:opacity-50 shrink-0"
+                    className="inline-flex h-10 md:h-8 items-center justify-center gap-1.5 rounded-[10px] md:rounded-lg bg-[var(--primary-soft)] px-3.5 text-sm md:text-[13px] font-medium text-[var(--primary-text)] hover:bg-[var(--primary-soft-hover)] disabled:bg-[var(--fill-button)] disabled:text-[var(--text-3)] disabled:opacity-70 transition-colors whitespace-nowrap shrink-0"
                   >
-                    <Building2 className="h-3.5 w-3.5" />
+                    <Building2 className="h-3.5 w-3.5 shrink-0" />
                     <span>{t('addDeptBtn')}</span>
                   </button>
                 </div>
@@ -490,63 +519,92 @@ export function VaultSettingsView({
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--separator)]">
-                  {members.map((m) => (
-                    <div
-                      key={m.id}
-                      className="flex items-center justify-between gap-2 py-2.5"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium shrink-0 ${
-                            m.targetType === 'department'
-                              ? 'bg-[var(--info-soft)] text-[var(--info-text)]'
-                              : 'bg-[var(--fill)] text-[var(--text-2)]'
-                          }`}
-                        >
-                          {m.targetType === 'department'
-                            ? t('memberTypeDept')
-                            : t('memberTypeUser')}
-                        </span>
-                        {m.targetType === 'user' ? (
+                  {members.map((m) => {
+                    const resolvedAvatar =
+                      m.targetType === 'user'
+                        ? userAvatars[m.targetId] || m.targetAvatar
+                        : ''
+                    return (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between gap-2.5 py-2.5"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {m.targetType === 'department' ? (
+                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--info-soft)] text-[var(--info-text)] shrink-0">
+                              <Building2 className="h-4 w-4" />
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void openUserCardSafe(m.targetId)}
+                              className="shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+                              title={m.targetName}
+                            >
+                              <UserAvatar
+                                name={m.targetName}
+                                avatar={resolvedAvatar}
+                                seed={m.targetId}
+                                size="md"
+                              />
+                            </button>
+                          )}
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {m.targetType === 'user' ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void openUserCardSafe(m.targetId)
+                                }
+                                className="truncate text-sm font-medium text-[var(--text)] hover:text-[var(--primary-text)] text-left"
+                              >
+                                {m.targetName}
+                              </button>
+                            ) : (
+                              <span className="truncate text-sm font-medium text-[var(--text)]">
+                                {m.targetName}
+                              </span>
+                            )}
+                            <span
+                              className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap shrink-0 ${
+                                m.targetType === 'department'
+                                  ? 'bg-[var(--info-soft)] text-[var(--info-text)]'
+                                  : 'bg-[var(--fill)] text-[var(--text-2)]'
+                              }`}
+                            >
+                              {m.targetType === 'department'
+                                ? t('memberTypeDept')
+                                : t('memberTypeUser')}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <AppSelect
+                            variant="field"
+                            value={m.role}
+                            onValueChange={(v) =>
+                              void handleChangeMemberRole(m, v as VaultRole)
+                            }
+                            options={[
+                              { value: 'viewer', label: t('role_viewer') },
+                              { value: 'editor', label: t('role_editor') },
+                              { value: 'admin', label: t('role_admin') },
+                            ]}
+                            className="h-9 md:h-8 w-[104px] text-[13px] md:text-xs"
+                          />
                           <button
                             type="button"
-                            onClick={() => void openUserCardSafe(m.targetId)}
-                            className="truncate text-sm font-medium text-[var(--text)] hover:text-[var(--primary-text)]"
+                            onClick={() => void handleRemoveMember(m)}
+                            className="inline-flex h-9 w-9 md:h-8 md:w-8 items-center justify-center rounded-lg text-[var(--text-3)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger-text)] transition-colors shrink-0"
+                            title={t('delete')}
                           >
-                            {m.targetName}
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
-                        ) : (
-                          <span className="truncate text-sm font-medium text-[var(--text)]">
-                            {m.targetName}
-                          </span>
-                        )}
+                        </div>
                       </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <AppSelect
-                          variant="field"
-                          value={m.role}
-                          onValueChange={(v) =>
-                            void handleChangeMemberRole(m, v as VaultRole)
-                          }
-                          options={[
-                            { value: 'viewer', label: t('role_viewer') },
-                            { value: 'editor', label: t('role_editor') },
-                            { value: 'admin', label: t('role_admin') },
-                          ]}
-                          className="!h-7 !w-24 !text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => void handleRemoveMember(m)}
-                          className="rounded-md p-1.5 text-[var(--text-3)] hover:text-[var(--danger-text)]"
-                          title={t('delete')}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -642,14 +700,14 @@ export function VaultSettingsView({
                 <button
                   type="button"
                   onClick={() => setShowCreateVault(false)}
-                  className="h-9 rounded-lg bg-[var(--fill)] px-4 text-xs font-medium text-[var(--text-2)] vt-hover-fill"
+                  className="inline-flex h-10 md:h-8 items-center justify-center rounded-lg bg-[var(--fill)] px-4 text-sm md:text-[13px] font-medium text-[var(--text)] vt-hover-fill whitespace-nowrap shrink-0"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={creatingVault || !newName.trim()}
-                  className="h-9 rounded-full bg-primary px-5 text-[13px] font-medium text-primary-foreground vt-hover-primary disabled:opacity-50"
+                  className="inline-flex h-10 md:h-8 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-sm md:text-[13px] font-medium text-white vt-hover-primary disabled:opacity-50 whitespace-nowrap shrink-0"
                 >
                   {t('create')}
                 </button>

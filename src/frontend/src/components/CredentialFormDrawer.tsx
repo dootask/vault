@@ -258,7 +258,7 @@ export function CredentialFormDrawer({
           <div className="flex-1 space-y-3.5 overflow-y-auto p-4">
             <div className="rounded-xl bg-[var(--block)] p-3.5 space-y-3">
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div className="block space-y-1">
+                <div className="block min-w-0 space-y-1">
                   <span className="text-xs font-medium text-[var(--text-2)]">
                     {t('fieldVault')}
                   </span>
@@ -274,7 +274,7 @@ export function CredentialFormDrawer({
                   />
                 </div>
 
-                <div className="block space-y-1">
+                <div className="block min-w-0 space-y-1">
                   <span className="text-xs font-medium text-[var(--text-2)]">
                     {t('fieldType')}
                   </span>
@@ -409,13 +409,13 @@ export function CredentialFormDrawer({
                         />
                       </div>
                       <div className="flex items-center gap-2">
-                        <code className="flex-1 truncate rounded-md bg-[var(--block)] px-2.5 py-1.5 font-mono text-xs text-[var(--text)]">
+                        <code className="flex-1 min-w-0 truncate rounded-md bg-[var(--block)] px-2.5 py-1.5 font-mono text-xs text-[var(--text)]">
                           {genPreview}
                         </code>
                         <button
                           type="button"
                           onClick={regenerate}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--fill)] text-[var(--text-2)] vt-hover-fill"
+                          className="inline-flex h-9 w-9 md:h-8 md:w-8 items-center justify-center rounded-md bg-[var(--fill)] text-[var(--text-2)] vt-hover-fill shrink-0"
                           title="Regenerate"
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
@@ -426,7 +426,7 @@ export function CredentialFormDrawer({
                             setPassword(genPreview)
                             setShowGen(false)
                           }}
-                          className="h-8 rounded-md bg-[var(--brand)] px-2.5 text-xs font-medium text-white vt-hover-primary shrink-0"
+                          className="inline-flex h-9 md:h-8 items-center justify-center rounded-md bg-[var(--brand)] px-3 text-xs font-medium text-white vt-hover-primary whitespace-nowrap shrink-0"
                         >
                           {t('pwdGenApply')}
                         </button>
@@ -585,7 +585,7 @@ export function CredentialFormDrawer({
               </label>
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <label className="block space-y-1">
+                <label className="block min-w-0 space-y-1">
                   <span className="text-xs font-medium text-[var(--text-2)]">
                     {t('fieldExpiresAt')}
                   </span>
@@ -597,7 +597,7 @@ export function CredentialFormDrawer({
                   />
                 </label>
 
-                <label className="block space-y-1">
+                <label className="block min-w-0 space-y-1">
                   <span className="text-xs font-medium text-[var(--text-2)]">
                     {t('fieldRemindDays')}
                   </span>
@@ -618,14 +618,14 @@ export function CredentialFormDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 rounded-lg bg-[var(--fill)] px-4 text-xs font-medium text-[var(--text)] vt-hover-fill"
+              className="inline-flex h-10 md:h-8 items-center justify-center rounded-lg bg-[var(--fill)] px-4 text-sm md:text-[13px] font-medium text-[var(--text)] vt-hover-fill whitespace-nowrap shrink-0"
             >
               {t('cancel')}
             </button>
             <button
               type="submit"
               disabled={saving || !vaultId || !title.trim()}
-              className="h-9 rounded-lg bg-[var(--brand)] px-5 text-xs font-medium text-white vt-hover-primary disabled:opacity-50"
+              className="inline-flex h-10 md:h-8 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-sm md:text-[13px] font-medium text-white vt-hover-primary disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               {saving
                 ? displayEditing

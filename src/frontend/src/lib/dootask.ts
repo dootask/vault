@@ -234,6 +234,61 @@ export async function confirmAction(options: {
   return window.confirm(`${options.title}\n\n${options.content}`)
 }
 
+const userProfileCache = new Map<
+  number,
+  { userid: number; nickname: string; userimg?: string }
+>()
+
+export function getCachedUserProfile(userid: number) {
+  return userProfileCache.get(userid)
+}
+
+export async function fetchDooTaskUserProfiles(
+  userIds: Array<number>,
+): Promise<Record<number, { userid: number; nickname: string; userimg?: string }>> {
+  const uniqueIds = Array.from(
+    new Set(userIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)),
+  )
+  const result: Record<
+    number,
+    { userid: number; nickname: string; userimg?: string }
+  > = {}
+  const missing: Array<number> = []
+
+  for (const id of uniqueIds) {
+    const cached = userProfileCache.get(id)
+    if (cached) {
+      result[id] = cached
+    } else {
+      missing.push(id)
+    }
+  }
+
+  if (missing.length === 0) return result
+
+  const tools = await getHostedTools()
+  if (!tools) return result
+
+  try {
+    const profiles = await tools.fetchUsers(missing).catch(() => [])
+    for (const u of profiles) {
+      const uid = Number(u.userid)
+      if (!uid || uid <= 0) continue
+      const entry = {
+        userid: uid,
+        nickname: u.nickname || `用户#${uid}`,
+        userimg: u.userimg?.trim() || undefined,
+      }
+      userProfileCache.set(uid, entry)
+      result[uid] = entry
+    }
+  } catch {
+    // ignore outside host
+  }
+
+  return result
+}
+
 export async function pickDooTaskUsers(options?: {
   selected?: Array<number>
   max?: number
@@ -251,11 +306,16 @@ export async function pickDooTaskUsers(options?: {
     const map = new Map(profiles.map((u) => [Number(u.userid), u]))
     return ids.map((id) => {
       const u = map.get(id)
+      const userimg = u?.userimg?.trim() || undefined
+      const nickname = u?.nickname || `用户#${id}`
+      if (u) {
+        userProfileCache.set(id, { userid: id, nickname, userimg })
+      }
       return {
         userid: id,
-        nickname: u?.nickname || `用户#${id}`,
+        nickname,
         email: u?.email,
-        avatar: u?.userimg,
+        avatar: userimg,
       }
     })
   } catch {
@@ -272,6 +332,23 @@ export async function openUserCardSafe(userid: number): Promise<void> {
   } catch {
     // ignore outside host
   }
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+export function formatTaskContentHtml(lines: Array<string>): string {
+  return lines
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => `<p>${escapeHtml(line)}</p>`)
+    .join('')
 }
 
 export async function openDooTaskAddTask(params: {

@@ -365,16 +365,35 @@
     padding-left: 34px;
   }
 
-  input[type='date'].vt-input {
+  input[type='date'],
+  input[type='datetime-local'],
+  input[type='time'] {
     -webkit-appearance: none;
     appearance: none;
     display: flex;
     align-items: center;
-    box-sizing: border-box;
     width: 100%;
     inline-size: 100%;
     min-width: 0;
     max-width: 100%;
+    box-sizing: border-box;
+    line-height: 1.25;
+  }
+
+  input[type='date']::-webkit-date-and-time-value,
+  input[type='datetime-local']::-webkit-date-and-time-value,
+  input[type='time']::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    min-height: 100%;
+  }
+
+  input[type='date'].vt-input,
+  input[type='datetime-local'].vt-input,
+  input[type='time'].vt-input {
     padding-top: 0;
     padding-bottom: 0;
     text-align: left;

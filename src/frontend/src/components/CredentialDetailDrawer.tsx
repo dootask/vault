@@ -26,6 +26,7 @@ import { useBackLayer } from '#/lib/back-intercept'
 import {
   confirmAction,
   copyToClipboard,
+  formatTaskContentHtml,
   openDooTaskAddTask,
   openExternalUrl,
   showToast,
@@ -239,19 +240,18 @@ export function CredentialDetailDrawer({
   async function handleCreateRotationTask() {
     if (!item) return
     const contentLines = [
-      `请安排轮换以下团队凭据（切勿在任务描述中粘贴明文密钥）：`,
+      '请安排轮换以下团队凭据（切勿在任务描述中粘贴明文密钥）：',
       `- 凭据名称：${item.title}`,
       `- 所属保险库：${item.vaultName}`,
       item.username ? `- 账号：${item.username}` : null,
       item.host ? `- 主机：${item.host}${item.port ? `:${item.port}` : ''}` : null,
       item.expiresAt ? `- 到期/轮换日期：${item.expiresAt}` : null,
-      '',
       '完成后请前往「密钥保险箱」更新最新密钥与下次轮换日期。',
-    ].filter(Boolean)
+    ].filter((line): line is string => Boolean(line))
 
     const result = await openDooTaskAddTask({
       name: `【密钥轮换】${item.title}`,
-      content: contentLines.join('\n'),
+      content: formatTaskContentHtml(contentLines),
     })
     if (result === 'unsupported') {
       await showToast('info', t('rotationTaskStandalone'))
@@ -528,10 +528,10 @@ export function CredentialDetailDrawer({
                     type="button"
                     onClick={() => void handleFetchTotp(false)}
                     disabled={totpLoading}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 text-xs font-medium text-white vt-hover-primary"
+                    className="inline-flex h-9 md:h-8 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 text-[13px] md:text-xs font-medium text-white vt-hover-primary whitespace-nowrap shrink-0"
                   >
                     <RefreshCw
-                      className={`h-3.5 w-3.5 ${totpLoading ? 'animate-spin' : ''}`}
+                      className={`h-3.5 w-3.5 shrink-0 ${totpLoading ? 'animate-spin' : ''}`}
                     />
                     <span>{t('fetchTotp')}</span>
                   </button>
@@ -539,9 +539,9 @@ export function CredentialDetailDrawer({
                     type="button"
                     onClick={() => void handleFetchTotp(true)}
                     disabled={totpLoading}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--fill)] px-3 text-xs font-medium text-[var(--text)] vt-hover-fill"
+                    className="inline-flex h-9 md:h-8 items-center gap-1.5 rounded-lg bg-[var(--fill)] px-3.5 text-[13px] md:text-xs font-medium text-[var(--text)] vt-hover-fill whitespace-nowrap shrink-0"
                   >
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5 shrink-0" />
                     <span>{t('copySecret')}</span>
                   </button>
                 </div>
@@ -648,9 +648,9 @@ export function CredentialDetailDrawer({
               <button
                 type="button"
                 onClick={() => void handleCreateRotationTask()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--primary-soft)] px-3 text-xs font-medium text-[var(--primary-text)]"
+                className="inline-flex h-9 md:h-8 items-center gap-1.5 rounded-lg bg-[var(--primary-soft)] px-3.5 text-[13px] md:text-xs font-medium text-[var(--primary-text)] hover:bg-[var(--primary-soft-hover)] transition-colors whitespace-nowrap shrink-0"
               >
-                <CalendarClock className="h-3.5 w-3.5" />
+                <CalendarClock className="h-3.5 w-3.5 shrink-0" />
                 <span>{t('createRotationTask')}</span>
               </button>
             </div>

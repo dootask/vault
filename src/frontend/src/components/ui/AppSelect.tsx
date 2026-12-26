@@ -1,5 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { Select as RadixSelect } from 'radix-ui'
+import { twMerge } from 'tailwind-merge'
 import { overlayCollisionPadding } from '#/lib/host-layout'
 
 const EMPTY_SENTINEL = '__vt_empty__'
@@ -29,7 +30,9 @@ export function AppSelect({
   className?: string
   id?: string
 }) {
-  const safeValue = value === '' ? EMPTY_SENTINEL : value
+  const hasEmptyOption = options.some((opt) => opt.value === '')
+  const safeValue =
+    value === '' ? (hasEmptyOption ? EMPTY_SENTINEL : '') : value
 
   const triggerVariantClass =
     variant === 'pill'
@@ -46,7 +49,11 @@ export function AppSelect({
     >
       <RadixSelect.Trigger
         id={id}
-        className={`vt-select-trigger inline-flex min-w-0 items-center justify-between gap-2 border-[1.5px] border-transparent bg-[var(--fill)] text-left text-[var(--text)] outline-none transition-colors focus:border-[var(--input-border-focus)] focus:bg-[var(--block)] data-[state=open]:border-[var(--input-border-focus)] data-[state=open]:bg-[var(--block)] data-[disabled]:opacity-50 ${triggerVariantClass} ${className}`}
+        className={twMerge(
+          'vt-select-trigger inline-flex min-w-0 items-center justify-between gap-2 border-[1.5px] border-transparent bg-[var(--fill)] text-left text-[var(--text)] outline-none transition-colors focus:border-[var(--input-border-focus)] focus:bg-[var(--block)] data-[placeholder]:text-[var(--text-3)] data-[state=open]:border-[var(--input-border-focus)] data-[state=open]:bg-[var(--block)] data-[disabled]:opacity-50',
+          triggerVariantClass,
+          className,
+        )}
       >
         <span className="truncate">
           <RadixSelect.Value placeholder={placeholder} />
