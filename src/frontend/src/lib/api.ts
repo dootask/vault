@@ -20,10 +20,12 @@ async function apiFetch<T>(
   options?: {
     method?: string
     body?: unknown
+    token?: string | null
   },
 ): Promise<T> {
   const headers: Record<string, string> = {}
-  const token = await getAppTokenSafe()
+  const token =
+    options?.token !== undefined ? options.token : await getAppTokenSafe()
   if (token) headers.Authorization = `Bearer ${token}`
   if (options?.body !== undefined) {
     headers['Content-Type'] = 'application/json'
@@ -58,8 +60,8 @@ export interface MeResponse {
   }
 }
 
-export function fetchMe(): Promise<MeResponse> {
-  return apiFetch<MeResponse>('/me')
+export function fetchMe(token?: string | null): Promise<MeResponse> {
+  return apiFetch<MeResponse>('/me', { token })
 }
 
 export function createVaultApi(body: {
@@ -124,12 +126,15 @@ export function fetchDepartmentsApi(): Promise<{
   return apiFetch('/dootask/departments')
 }
 
-export function fetchItemsApi(params?: {
-  vaultId?: string
-  type?: string
-  filter?: string
-  keyword?: string
-}): Promise<{
+export function fetchItemsApi(
+  params?: {
+    vaultId?: string
+    type?: string
+    filter?: string
+    keyword?: string
+  },
+  token?: string | null,
+): Promise<{
   items: Array<CredentialMeta>
   total: number
   counts: { all: number; totp: number; expiring: number }
@@ -141,13 +146,14 @@ export function fetchItemsApi(params?: {
   if (params?.filter && params.filter !== 'all') qs.set('filter', params.filter)
   if (params?.keyword?.trim()) qs.set('keyword', params.keyword.trim())
   const q = qs.toString()
-  return apiFetch(`/items${q ? `?${q}` : ''}`)
+  return apiFetch(`/items${q ? `?${q}` : ''}`, { token })
 }
 
 export function fetchItemMetaApi(
   id: string,
+  token?: string | null,
 ): Promise<{ item: CredentialMeta }> {
-  return apiFetch(`/items/${encodeURIComponent(id)}`)
+  return apiFetch(`/items/${encodeURIComponent(id)}`, { token })
 }
 
 export function createItemApi(body: {

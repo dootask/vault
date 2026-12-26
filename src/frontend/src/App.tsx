@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   KeyRound,
   Lock,
@@ -7,9 +15,6 @@ import {
   Shield,
   ShieldCheck,
 } from 'lucide-react'
-import { AuditLogsView } from '#/components/AuditLogsView'
-import { CredentialDetailDrawer } from '#/components/CredentialDetailDrawer'
-import { CredentialFormDrawer } from '#/components/CredentialFormDrawer'
 import { AppSelect } from '#/components/ui/AppSelect'
 import {
   CredentialTypeBadge,
@@ -17,16 +22,36 @@ import {
   ExpiryBadge,
   StrengthBadge,
 } from '#/components/VaultBadges'
-import { VaultSettingsView } from '#/components/VaultSettingsView'
 import {
   type MeResponse,
   fetchItemMetaApi,
   fetchItemsApi,
   fetchMe,
 } from '#/lib/api'
-import { showToast, useDooTask } from '#/lib/dootask'
+import { getAppTokenSafe, showToast } from '#/lib/dootask'
 import { useLocale } from '#/lib/i18n'
 import type { CredentialMeta, CredentialType } from '#/lib/types'
+
+const AuditLogsView = lazy(() =>
+  import('#/components/AuditLogsView').then((m) => ({
+    default: m.AuditLogsView,
+  })),
+)
+const VaultSettingsView = lazy(() =>
+  import('#/components/VaultSettingsView').then((m) => ({
+    default: m.VaultSettingsView,
+  })),
+)
+const CredentialDetailDrawer = lazy(() =>
+  import('#/components/CredentialDetailDrawer').then((m) => ({
+    default: m.CredentialDetailDrawer,
+  })),
+)
+const CredentialFormDrawer = lazy(() =>
+  import('#/components/CredentialFormDrawer').then((m) => ({
+    default: m.CredentialFormDrawer,
+  })),
+)
 
 type TopTab = 'credentials' | 'audit' | 'settings'
 type QuickFilter = 'all' | 'totp' | 'expiring'
@@ -40,11 +65,68 @@ const TYPE_OPTIONS: Array<CredentialType | 'all'> = [
   'secure_note',
 ]
 
-export function App() {
-  const { status: hostStatus } = useDooTask()
-  const { t } = useLocale()
+function consumeInitialDeepLink(): {
+  initialTab: TopTab
+  initialItemId: string | null
+} {
+  if (typeof window === 'undefined') {
+    return { initialTab: 'credentials', initialItemId: null }
+  }
+  try {
+    const url = new URL(window.location.href)
+    const targetTab = url.searchParams.get('tab')
+    const targetItemId = url.searchParams.get('itemId')
+    if (targetTab || targetItemId) {
+      url.searchParams.delete('tab')
+      url.searchParams.delete('itemId')
+      window.history.replaceState({}, '', url.toString())
+    }
+    const initialTab: TopTab =
+      targetTab === 'audit' || targetTab === 'settings'
+        ? targetTab
+        : 'credentials'
+    return {
+      initialTab: targetItemId ? 'credentials' : initialTab,
+      initialItemId: targetItemId || null,
+    }
+  } catch {
+    return { initialTab: 'credentials', initialItemId: null }
+  }
+}
 
-  const [tab, setTab] = useState<TopTab>('credentials')
+function ContentSkeleton() {
+  return (
+    <div className="space-y-3" aria-hidden="true">
+      <div className="flex items-center gap-2">
+        <div className="h-9 md:h-8 w-20 rounded-lg bg-[var(--fill)] animate-pulse" />
+        <div className="h-9 md:h-8 w-28 rounded-lg bg-[var(--fill)] animate-pulse" />
+        <div className="h-9 md:h-8 w-24 rounded-lg bg-[var(--fill)] animate-pulse" />
+      </div>
+      <div className="h-9 md:h-8 w-full rounded-lg bg-[var(--fill)] animate-pulse" />
+      <div className="rounded-xl bg-[var(--block)] p-4 space-y-3.5">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-lg bg-[var(--fill)] animate-pulse shrink-0" />
+            <div className="h-4 flex-1 rounded bg-[var(--fill)] animate-pulse" />
+            <div className="h-4 w-20 rounded bg-[var(--fill)] animate-pulse shrink-0" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function App() {
+  const { t } = useLocale()
+  const deepLinkRef = useRef<{
+    initialTab: TopTab
+    initialItemId: string | null
+  } | null>(null)
+  if (!deepLinkRef.current) {
+    deepLinkRef.current = consumeInitialDeepLink()
+  }
+
+  const [tab, setTab] = useState<TopTab>(deepLinkRef.current.initialTab)
   const [me, setMe] = useState<MeResponse | null>(null)
   const [meLoading, setMeLoading] = useState(true)
 
@@ -59,11 +141,25 @@ export function App() {
   const [counts, setCounts] = useState({ all: 0, totp: 0, expiring: 0 })
   const [itemsLoading, setItemsLoading] = useState(true)
   const hasLoadedItemsRef = useRef(false)
+  const skipNextAutoFetchRef = useRef(false)
 
-  // Drawers
+  // Drawers (lazy chunk mounted only on first interaction, then kept mounted for exit animations)
   const [detailItem, setDetailItem] = useState<CredentialMeta | null>(null)
+  const [hasOpenedDetail, setHasOpenedDetail] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
+  const [hasOpenedForm, setHasOpenedForm] = useState(false)
   const [editingItem, setEditingItem] = useState<CredentialMeta | null>(null)
+
+  const openDetail = useCallback((item: CredentialMeta) => {
+    setHasOpenedDetail(true)
+    setDetailItem(item)
+  }, [])
+
+  const openForm = useCallback((editing: CredentialMeta | null) => {
+    setHasOpenedForm(true)
+    setEditingItem(editing)
+    setFormOpen(true)
+  }, [])
 
   const loadMe = useCallback(async () => {
     try {
@@ -97,49 +193,74 @@ export function App() {
     }
   }, [vaultId, typeFilter, quickFilter, keyword])
 
+  // 消除初始化串行瀑布：拿到 getAppToken() 后，并行发起 /api/me 与首屏凭据列表（及深链详情）请求
   useEffect(() => {
-    if (hostStatus === 'loading') return
-    void loadMe()
-  }, [hostStatus, loadMe])
+    let cancelled = false
+    const targetItemId = deepLinkRef.current?.initialItemId ?? null
+
+    async function bootstrap() {
+      const token = await getAppTokenSafe()
+      if (cancelled) return
+
+      const [meSettled, itemsSettled, deepItemSettled] =
+        await Promise.allSettled([
+          fetchMe(token),
+          fetchItemsApi(
+            { vaultId: 'all', type: 'all', filter: 'all', keyword: '' },
+            token,
+          ),
+          targetItemId
+            ? fetchItemMetaApi(targetItemId, token)
+            : Promise.resolve(null),
+        ])
+
+      if (cancelled) return
+
+      if (itemsSettled.status === 'fulfilled') {
+        setItems(itemsSettled.value.items)
+        setCounts(itemsSettled.value.counts)
+        hasLoadedItemsRef.current = true
+        skipNextAutoFetchRef.current = true
+        setItemsLoading(false)
+      } else {
+        setItemsLoading(false)
+      }
+
+      if (meSettled.status === 'fulfilled') {
+        setMe(meSettled.value)
+      } else {
+        await showToast('error', (meSettled.reason as Error).message)
+      }
+      setMeLoading(false)
+
+      if (
+        deepItemSettled.status === 'fulfilled' &&
+        deepItemSettled.value?.item
+      ) {
+        setTab('credentials')
+        setHasOpenedDetail(true)
+        setDetailItem(deepItemSettled.value.item)
+      }
+    }
+
+    void bootstrap()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     if (!me || tab !== 'credentials') return
+    if (skipNextAutoFetchRef.current) {
+      skipNextAutoFetchRef.current = false
+      return
+    }
     const delay = hasLoadedItemsRef.current ? 80 : 0
     const timer = window.setTimeout(() => {
       void loadItems()
     }, delay)
     return () => window.clearTimeout(timer)
   }, [me, tab, loadItems])
-
-  // 消费机器人预警卡片直达的 ?tab= / ?itemId= 一次性深链参数，并立即清理 URL（保留 theme/lang 等系统参数）
-  useEffect(() => {
-    if (!me || typeof window === 'undefined') return
-    const url = new URL(window.location.href)
-    const targetTab = url.searchParams.get('tab')
-    const targetItemId = url.searchParams.get('itemId')
-    if (!targetTab && !targetItemId) return
-
-    url.searchParams.delete('tab')
-    url.searchParams.delete('itemId')
-    window.history.replaceState({}, '', url.toString())
-
-    if (
-      targetTab === 'credentials' ||
-      targetTab === 'audit' ||
-      targetTab === 'settings'
-    ) {
-      setTab(targetTab)
-    }
-
-    if (targetItemId) {
-      void fetchItemMetaApi(targetItemId)
-        .then((res) => {
-          setTab('credentials')
-          setDetailItem(res.item)
-        })
-        .catch(() => {})
-    }
-  }, [me])
 
   const canCreateCredential = useMemo(() => {
     if (!me) return false
@@ -149,7 +270,7 @@ export function App() {
   const vaults = me?.vaults ?? []
 
   return (
-    <div className="flex h-full min-h-screen w-full flex-col overflow-x-hidden bg-[var(--canvas)] text-[var(--text)]">
+    <div className="vt-app-shell flex h-full min-h-screen w-full flex-col overflow-x-hidden bg-[var(--canvas)] text-[var(--text)]">
       {/* 沉浸式顶栏：通透无底色无底边，统一分段胶囊轨风格，严格对齐宿主胶囊 */}
       <header className="vt-app-header">
         <div className="flex min-w-0 items-center gap-2">
@@ -200,10 +321,7 @@ export function App() {
           {canCreateCredential && tab === 'credentials' && (
             <button
               type="button"
-              onClick={() => {
-                setEditingItem(null)
-                setFormOpen(true)
-              }}
+              onClick={() => openForm(null)}
               className="inline-flex h-[var(--capsule-height,30px)] md:h-8 items-center justify-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground vt-hover-primary transition-colors whitespace-nowrap"
             >
               <Plus className="h-3.5 w-3.5 shrink-0" />
@@ -251,9 +369,7 @@ export function App() {
       {/* 主内容区（移动端 pt-0 承接 12px，桌面端 md:pt-4 精确 16px，左右与顶栏对齐） */}
       <main className="vt-safe-bottom w-full flex-1 space-y-3 px-4 pt-0 pb-4 md:px-6 md:pt-4 md:pb-6">
         {meLoading ? (
-          <div className="rounded-xl bg-[var(--block)] p-10 text-center text-sm text-[var(--text-3)]">
-            {t('loading')}
-          </div>
+          <ContentSkeleton />
         ) : !me ? (
           <div className="rounded-xl bg-[var(--block)] p-10 text-center text-sm text-[var(--text-3)]">
             {t('noVaultAccess')}
@@ -411,7 +527,7 @@ export function App() {
                         {items.map((item) => (
                           <tr
                             key={item.id}
-                            onClick={() => setDetailItem(item)}
+                            onClick={() => openDetail(item)}
                             className="cursor-pointer vt-hover-block transition-colors"
                           >
                             <td className="px-4 py-3">
@@ -488,7 +604,7 @@ export function App() {
                     {items.map((item) => (
                       <div
                         key={item.id}
-                        onClick={() => setDetailItem(item)}
+                        onClick={() => openDetail(item)}
                         className="cursor-pointer rounded-xl bg-[var(--block)] p-3.5 space-y-2 active:bg-[var(--block-hover)]"
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -534,53 +650,76 @@ export function App() {
             </div>
           )
         ) : tab === 'audit' ? (
-          <AuditLogsView vaults={vaults} canViewAudit={me.canViewAudit} />
+          <Suspense
+            fallback={
+              <div className="rounded-xl bg-[var(--block)] p-8 text-center text-sm text-[var(--text-3)]">
+                {t('loading')}
+              </div>
+            }
+          >
+            <AuditLogsView vaults={vaults} canViewAudit={me.canViewAudit} />
+          </Suspense>
         ) : (
-          <VaultSettingsView
-            vaults={vaults}
-            isGlobalAdmin={me.user.isGlobalAdmin}
-            botReady={me.botReady}
-            encryptionSource={me.encryption.source}
-            expiringBadgeCount={me.expiringBadgeCount}
-            onVaultsChanged={(next) => {
-              setMe((prev) => (prev ? { ...prev, vaults: next } : prev))
-              void loadItems()
-            }}
-          />
+          <Suspense
+            fallback={
+              <div className="rounded-xl bg-[var(--block)] p-8 text-center text-sm text-[var(--text-3)]">
+                {t('loading')}
+              </div>
+            }
+          >
+            <VaultSettingsView
+              vaults={vaults}
+              isGlobalAdmin={me.user.isGlobalAdmin}
+              botReady={me.botReady}
+              encryptionSource={me.encryption.source}
+              expiringBadgeCount={me.expiringBadgeCount}
+              onVaultsChanged={(next) => {
+                setMe((prev) => (prev ? { ...prev, vaults: next } : prev))
+                void loadItems()
+              }}
+            />
+          </Suspense>
         )}
       </main>
 
-      {/* 凭据详情抽屉 */}
-      <CredentialDetailDrawer
-        item={detailItem}
-        onClose={() => setDetailItem(null)}
-        onEdit={(item) => {
-          setDetailItem(null)
-          setEditingItem(item)
-          setFormOpen(true)
-        }}
-        onDeleted={() => {
-          setDetailItem(null)
-          void loadItems()
-          void loadMe()
-        }}
-      />
+      {/* 凭据详情抽屉（按需懒加载，首次打开后保留以支持平滑退场动效） */}
+      {hasOpenedDetail && (
+        <Suspense fallback={null}>
+          <CredentialDetailDrawer
+            item={detailItem}
+            onClose={() => setDetailItem(null)}
+            onEdit={(item) => {
+              setDetailItem(null)
+              openForm(item)
+            }}
+            onDeleted={() => {
+              setDetailItem(null)
+              void loadItems()
+              void loadMe()
+            }}
+          />
+        </Suspense>
+      )}
 
-      {/* 新建/编辑凭据抽屉 */}
-      <CredentialFormDrawer
-        open={formOpen}
-        vaults={vaults}
-        editing={editingItem}
-        defaultVaultId={vaultId !== 'all' ? vaultId : undefined}
-        onClose={() => setFormOpen(false)}
-        onSaved={(saved) => {
-          setFormOpen(false)
-          setEditingItem(null)
-          setDetailItem(saved)
-          void loadItems()
-          void loadMe()
-        }}
-      />
+      {/* 新建/编辑凭据抽屉（按需懒加载，首次打开后保留以支持平滑退场动效） */}
+      {hasOpenedForm && (
+        <Suspense fallback={null}>
+          <CredentialFormDrawer
+            open={formOpen}
+            vaults={vaults}
+            editing={editingItem}
+            defaultVaultId={vaultId !== 'all' ? vaultId : undefined}
+            onClose={() => setFormOpen(false)}
+            onSaved={(saved) => {
+              setFormOpen(false)
+              setEditingItem(null)
+              openDetail(saved)
+              void loadItems()
+              void loadMe()
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

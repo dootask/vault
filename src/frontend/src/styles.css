@@ -226,6 +226,9 @@
     color: var(--text);
     -webkit-font-smoothing: antialiased;
   }
+  html.vt-embed .vt-app-shell {
+    background: transparent;
+  }
   button {
     cursor: pointer;
   }

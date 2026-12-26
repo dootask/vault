@@ -5,7 +5,6 @@ import {
   useEffect,
   useState,
 } from 'react'
-import { toast as sonnerToast } from 'sonner'
 import type * as DooTaskTools from '@dootask/tools'
 import {
   connectBackLayers,
@@ -64,6 +63,9 @@ export function applyDocumentTheme(theme: string): ThemeMode {
     root.classList.toggle('dark', resolved === 'dark')
     root.classList.toggle('light', resolved === 'light')
     root.style.colorScheme = resolved
+    if (!root.classList.contains('vt-embed')) {
+      root.style.backgroundColor = resolved === 'dark' ? '#0F0F11' : '#F2F3F5'
+    }
   }
   return resolved
 }
@@ -211,7 +213,8 @@ export async function showToast(
       // fallback
     }
   }
-  sonnerToast[kind](text)
+  const { toast } = await import('sonner')
+  toast[kind](text)
 }
 
 export async function confirmAction(options: {
