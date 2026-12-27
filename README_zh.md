@@ -3,7 +3,10 @@
 告别在聊天记录和表格里明文传递密码，为团队提供加密存储、精细授权、共享动态验证码与完整留痕的安全保险箱。
 
 <!-- github-only-start -->
-![团队账号与密钥保险箱界面预览](docs/preview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview_dark.png">
+  <img alt="团队账号与密钥保险箱界面预览" src="docs/preview.png">
+</picture>
 <!-- github-only-end -->
 
 ## 核心功能

@@ -3,7 +3,10 @@
 Stop sharing passwords in chats or spreadsheets. Store team credentials securely with role-based vaults, shared 2FA codes, and full audit trails.
 
 <!-- github-only-start -->
-![Team Credential & Secret Vault Preview](docs/preview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview_dark.png">
+  <img alt="Team Credential & Secret Vault Preview" src="docs/preview.png">
+</picture>
 <!-- github-only-end -->
 
 ## Key Features
