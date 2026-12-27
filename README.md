@@ -1,6 +1,6 @@
 # Team Credential & Secret Vault
 
-Stop sharing passwords in chats or spreadsheets. Store team credentials securely with role-based vaults, shared 2FA codes, and full audit trails.
+Stop passing shared passwords through chat threads or spreadsheets. Store team logins, server keys, and security certificates in role-based encrypted vaults with built-in shared 2FA codes, rotation reminders, and an audit log on every access.
 
 <!-- github-only-start -->
 <picture>
@@ -11,23 +11,23 @@ Stop sharing passwords in chats or spreadsheets. Store team credentials securely
 
 ## Key Features
 
-- **Multi-Vault Access Control**: Organize credentials by team or environment with member and department permissions.
-- **Shared 2FA Codes**: Generate live two-factor verification codes directly in the vault for authorized teammates.
-- **Password Generator & Quick Copy**: Create strong random passwords and copy credentials in one click.
-- **Expiry & Rotation Alerts**: Set expiration dates on keys and certificates to get timely renewal reminders.
-- **Complete Audit Trail**: Track every view, copy, edit, and permission change for security compliance.
+- **Role-Based Vault Isolation**: Split credentials into dedicated vaults by department, project, or environment and assign viewer, editor, or admin rights to individuals or whole departments. Unauthorized teammates cannot even see the vault exists.
+- **Built-In Shared 2FA Codes**: Save the two-factor secret once, and authorized teammates can generate live 6-digit codes with a 30-second countdown right inside the vault—no more chasing whoever holds the company phone to log into shared brand or cloud accounts.
+- **Encrypted at Rest, Never Exposed in Lists or Alerts**: Passwords, service keys, certificates, and sensitive notes stay encrypted on the server. List views show metadata only, secrets decrypt only when explicitly revealed or copied, and bot reminder cards never include plaintext.
+- **Expiry & Rotation Warnings**: Set expiry or rotation dates with lead-time reminders (14 days by default). Vault admins get bot alerts and an updated app badge before secrets expire, with one-click creation of a DooTask rotation task.
+- **Password Generator & Tamper-Evident Audit Log**: Generate strong random passwords during setup or rotation, and inspect a permanent log of every reveal, copy, 2FA code fetch, edit, and permission change whenever you need a security check or smooth handover.
 
 ## Ideal For
 
-- Engineering & Ops: server logins, cloud keys, and staging environment secrets
-- Marketing & Social: shared brand accounts and team-accessible 2FA codes
-- Admin & Operations: vendor portals, domains, and SaaS subscription logins
+- Engineering & Ops: isolate production server logins, cloud keys, and certificates by environment with timely rotation
+- Marketing & Social: share brand, ad, and social accounts where authorized teammates grab 2FA codes on their own
+- Admin, Finance & Procurement: keep vendor portals, domains, and software subscriptions tidy and easy to hand over
 
 ## Quick Start
 
-1. Create dedicated vaults by department or project and assign team access.
-2. Store logins, notes, optional 2FA secrets, and expiration dates.
-3. Authorized members search and copy safely while admins review activity in Audit Logs.
+1. Open **Team Credential & Secret Vault** from DooTask's left **Apps** menu, switch to **Vaults & Settings**, create your vaults, and assign member or department access.
+2. Add logins, notes, optional 2FA secrets, and expiry dates under **Credentials**.
+3. Authorized teammates can search, copy passwords, or fetch live 2FA codes anytime, while admins review every access in **Audit Logs**.
 
 <!-- github-only-start -->
 ---
