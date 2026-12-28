@@ -220,7 +220,7 @@ export function VaultSettingsView({
     if (!picked) {
       await showToast(
         'info',
-        '请在 DooTask 客户端内使用原生选人器，或通过部门授权管理访问权限',
+        '请在工作台应用内使用选人组件，或通过部门授权管理访问权限',
       )
       return
     }

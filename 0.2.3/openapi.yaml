@@ -3,7 +3,7 @@ info:
   title: 团队账号与密钥保险箱 Vault
   version: "0.2.2"
   description: >-
-    DooTask「团队账号与密钥保险箱（vault）」插件接口规范，供 `doo app call` 与产品内 AI 助手调用。
+    「团队账号与密钥保险箱（vault）」插件接口规范，供 `doo app call` 与产品内 AI 助手调用。
 
     架构：MoonBit 1.0 Native 单二进制后端（OpenSSL libcrypto AES-256-GCM + SQLite WAL）+ React 19 Vite SPA 前端，100% 字节级兼容解密 0.1.0 密文。
     安全约定：列表与详情元数据接口绝不返回敏感明文密钥；仅管理元信息、到期状态与审计记录。
